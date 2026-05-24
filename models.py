@@ -68,5 +68,5 @@ class AirQuality(Base):
         Boolean,
         nullable=False,
         default=True,
-        server_default="true",
+        server_default="1",
     )
