@@ -62,16 +62,7 @@ def to_dir(v):
 
 
 def compute_should_go_outside(wind_kph, us_epa_index, pm2_5, pm10):
-    """
-    Чи варто йти на вулицю.
-    Повертає False якщо ХОЧА Б ОДИН критерій порушено:
-      - вiтер >= 36 km/h (10 m/s)
-      - EPA index > 2 (3..6 = Unhealthy)
-      - PM2.5 >= 35
-      - PM10 >= 150
-    Якщо якiсь данi None — критерiй пропускається.
-    Дефолт: True.
-    """
+
     if wind_kph is not None and wind_kph >= 36:
         return False
     if us_epa_index is not None and us_epa_index > 2:
