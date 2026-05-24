@@ -1,6 +1,6 @@
 import enum
-from sqlalchemy import Column, Integer, String, Float, Date, Time, Enum as SAEnum
-from sqlalchemy.orm import declarative_base
+from sqlalchemy import Column, Integer, String, Float, Date, Time, ForeignKey, Enum as SAEnum
+from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
 
@@ -35,11 +35,29 @@ class WeatherRecord(Base):
     last_updated = Column(Date, nullable=False, index=True)
     sunrise = Column(Time)
 
-    air_quality_co = Column(Float)
-    air_quality_ozone = Column(Float)
-    air_quality_no2 = Column(Float)
-    air_quality_so2 = Column(Float)
-    air_quality_pm2_5 = Column(Float)
-    air_quality_pm10 = Column(Float)
-    air_quality_us_epa_index = Column(Integer)
-    air_quality_gb_defra_index = Column(Integer)
+    air_quality = relationship(
+        "AirQuality",
+        uselist=False,
+        cascade="all, delete-orphan",
+        backref="weather",
+    )
+
+
+class AirQuality(Base):
+    __tablename__ = "air_quality"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    weather_id = Column(
+        Integer,
+        ForeignKey("weather_records.id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+    )
+    co = Column(Float)
+    ozone = Column(Float)
+    no2 = Column(Float)
+    so2 = Column(Float)
+    pm2_5 = Column(Float)
+    pm10 = Column(Float)
+    us_epa_index = Column(Integer)
+    gb_defra_index = Column(Integer)

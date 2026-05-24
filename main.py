@@ -2,10 +2,11 @@ import csv
 from datetime import datetime
 
 from db import SessionLocal
-from models import WeatherRecord, WindDirection
+from models import WeatherRecord, AirQuality, WindDirection
 
 
 CSV_PATH = "GlobalWeatherRepository.csv"
+
 
 def to_int(v):
     if v is None or v == "":
@@ -71,22 +72,25 @@ def row_to_record(row):
             or wind_degree is None or wind_kph is None):
         return None
 
-    return WeatherRecord(
+    weather = WeatherRecord(
         country=country,
         wind_degree=wind_degree,
         wind_kph=wind_kph,
         wind_direction=wind_dir,
         last_updated=last_updated,
         sunrise=to_time(row.get("sunrise")),
-        air_quality_co=to_float(row.get("air_quality_Carbon_Monoxide")),
-        air_quality_ozone=to_float(row.get("air_quality_Ozone")),
-        air_quality_no2=to_float(row.get("air_quality_Nitrogen_dioxide")),
-        air_quality_so2=to_float(row.get("air_quality_Sulphur_dioxide")),
-        air_quality_pm2_5=to_float(row.get("air_quality_PM2.5")),
-        air_quality_pm10=to_float(row.get("air_quality_PM10")),
-        air_quality_us_epa_index=to_int(row.get("air_quality_us-epa-index")),
-        air_quality_gb_defra_index=to_int(row.get("air_quality_gb-defra-index")),
     )
+    weather.air_quality = AirQuality(
+        co=to_float(row.get("air_quality_Carbon_Monoxide")),
+        ozone=to_float(row.get("air_quality_Ozone")),
+        no2=to_float(row.get("air_quality_Nitrogen_dioxide")),
+        so2=to_float(row.get("air_quality_Sulphur_dioxide")),
+        pm2_5=to_float(row.get("air_quality_PM2.5")),
+        pm10=to_float(row.get("air_quality_PM10")),
+        us_epa_index=to_int(row.get("air_quality_us-epa-index")),
+        gb_defra_index=to_int(row.get("air_quality_gb-defra-index")),
+    )
+    return weather
 
 
 def load_csv(path=CSV_PATH):
