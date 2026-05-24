@@ -1,5 +1,5 @@
 import enum
-from sqlalchemy import Column, Integer, String, Float, Date, Time, ForeignKey, Enum as SAEnum
+from sqlalchemy import Column, Integer, String, Float, Date, Time, Boolean, ForeignKey, Enum as SAEnum
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
@@ -61,3 +61,12 @@ class AirQuality(Base):
     pm10 = Column(Float)
     us_epa_index = Column(Integer)
     gb_defra_index = Column(Integer)
+
+    # Чи варто йти на вулицю — обчислюється Python-функцiєю в main.py.
+    # Дефолт у БД — true (якщо щось не записано, припускаємо що йти можна).
+    should_go_outside = Column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )

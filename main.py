@@ -61,6 +61,28 @@ def to_dir(v):
         return None
 
 
+def compute_should_go_outside(wind_kph, us_epa_index, pm2_5, pm10):
+    """
+    Чи варто йти на вулицю.
+    Повертає False якщо ХОЧА Б ОДИН критерій порушено:
+      - вiтер >= 36 km/h (10 m/s)
+      - EPA index > 2 (3..6 = Unhealthy)
+      - PM2.5 >= 35
+      - PM10 >= 150
+    Якщо якiсь данi None — критерiй пропускається.
+    Дефолт: True.
+    """
+    if wind_kph is not None and wind_kph >= 36:
+        return False
+    if us_epa_index is not None and us_epa_index > 2:
+        return False
+    if pm2_5 is not None and pm2_5 >= 35:
+        return False
+    if pm10 is not None and pm10 >= 150:
+        return False
+    return True
+
+
 def row_to_record(row):
     country = (row.get("country") or "").strip()
     wind_dir = to_dir(row.get("wind_direction"))
@@ -71,6 +93,10 @@ def row_to_record(row):
     if (not country or wind_dir is None or last_updated is None
             or wind_degree is None or wind_kph is None):
         return None
+
+    us_epa = to_int(row.get("air_quality_us-epa-index"))
+    pm25 = to_float(row.get("air_quality_PM2.5"))
+    pm10 = to_float(row.get("air_quality_PM10"))
 
     weather = WeatherRecord(
         country=country,
@@ -85,10 +111,11 @@ def row_to_record(row):
         ozone=to_float(row.get("air_quality_Ozone")),
         no2=to_float(row.get("air_quality_Nitrogen_dioxide")),
         so2=to_float(row.get("air_quality_Sulphur_dioxide")),
-        pm2_5=to_float(row.get("air_quality_PM2.5")),
-        pm10=to_float(row.get("air_quality_PM10")),
-        us_epa_index=to_int(row.get("air_quality_us-epa-index")),
+        pm2_5=pm25,
+        pm10=pm10,
+        us_epa_index=us_epa,
         gb_defra_index=to_int(row.get("air_quality_gb-defra-index")),
+        should_go_outside=compute_should_go_outside(wind_kph, us_epa, pm25, pm10),
     )
     return weather
 
